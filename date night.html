@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Truth or Naughty Dare — Long-Distance Edition</title>
+  <meta name="description" content="A playful Truth or Naughty Dare board for couples. Click tiles to reveal prompts. Reset to play again." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <script defer>
+    // Game content
+    const TRUTHS = [
+      "What’s the naughtiest thing you’ve done when you missed me?",
+      "Which body part of mine do you dream about the most?",
+      "What’s a secret fantasy you’ve never told me before?",
+      "When was the last time you touched yourself thinking of me?",
+      "If I could grant you one wild night, what would you ask for?",
+      "Have you ever imagined us in a public place? Where?",
+      "What’s the dirtiest message you’ve wanted to send but didn’t?",
+      "Which position or act do you secretly crave the most?",
+      "What’s one naughty dream you’ve had about me?",
+      "If I said “yes to anything” tonight, what would you make me do?"
+    ];
+    const DARES = [
+      "Send me a voice note saying my name in your sexiest voice.",
+      "Remove one piece of clothing (or describe it if not on video).",
+      "Write me a dirty 3-sentence story about us.",
+      "Show/send me something that turns you on.",
+      "Moan softly for 10 seconds and let me hear it.",
+      "Text me the exact words you’d whisper in my ear if I was in bed with you.",
+      "Describe how you’d touch me if I was next to you right now.",
+      "Send a teasing photo (as innocent or naughty as you dare).",
+      "Act out a slow kiss on your hand and let me watch/listen.",
+      "Do a mini strip tease (over call or describe it in detail)."
+    ];
+
+    function buildBoard() {
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+      for (let i = 0; i < 20; i++) {
+        const tile = document.createElement('button');
+        tile.className = 'tile';
+        tile.setAttribute('data-index', i);
+        tile.innerHTML = `<span class="num">${i+1}</span>`;
+        tile.addEventListener('click', onTileClick);
+        grid.appendChild(tile);
+      }
+    }
+
+    function onTileClick(e) {
+      const tile = e.currentTarget;
+      const i = parseInt(tile.getAttribute('data-index'), 10);
+      const isTruth = ((i + 1) % 2) === 1;
+      const idx = Math.floor(i / 2);
+      const text = isTruth ? TRUTHS[idx] : DARES[idx];
+      tile.classList.add('revealed');
+      tile.innerHTML = `
+        <span class="badge ${isTruth ? 'truth' : 'dare'}">${isTruth ? 'TRUTH' : 'DARE'}</span>
+        <span class="prompt">${text}</span>
+      `;
+      tile.disabled = true;
+    }
+
+    function resetBoard() {
+      buildBoard();
+    }
+
+    function shuffleBoard() {
+      // optional: swap truth/dare parity randomly to keep it surprising
+      const swap = Math.random() < 0.5;
+      if (swap) {
+        // rotate arrays to offset pairing but keep content
+        TRUTHS.push(TRUTHS.shift());
+        DARES.push(DARES.shift());
+      }
+      resetBoard();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      buildBoard();
+      document.getElementById('resetBtn').addEventListener('click', resetBoard);
+      document.getElementById('shuffleBtn').addEventListener('click', shuffleBoard);
+    });
+  </script>
+  <style>
+    :root {
+      --bg1: #ffe4ec;
+      --bg2: #ffd1dc;
+      --accent: #e11d48; /* rose-600 */
+      --accent-dark: #be123c; /* rose-700 */
+      --tile: #fff;
+      --text: #1f2937;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+      background: radial-gradient(1200px 800px at 20% 20%, var(--bg1), transparent),
+                  radial-gradient(1200px 800px at 80% 0%, var(--bg2), transparent),
+                  #fff;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .app {
+      width: 100%;
+      max-width: 940px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.2px;
+    }
+    .sub {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+    .panel {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      background: rgba(255,255,255,0.6);
+      padding: 16px;
+      border-radius: 18px;
+      box-shadow: 0 10px 24px rgba(225,29,72,0.12);
+      backdrop-filter: blur(6px);
+    }
+    .tile {
+      position: relative;
+      height: 110px;
+      border: 0;
+      border-radius: 16px;
+      background: var(--tile);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.06);
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .tile:hover { transform: translateY(-2px); box-shadow: 0 12px 22px rgba(0,0,0,0.08); }
+    .tile:disabled { cursor: default; }
+    .num { font-size: 28px; font-weight: 800; color: var(--accent); }
+    .revealed { align-items: flex-start; padding-top: 12px; }
+    .prompt { font-size: 13px; line-height: 1.25; }
+    .badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      color: #fff;
+    }
+    .badge.truth { background: #0ea5e9; }    /* sky-500 */
+    .badge.dare  { background: #f97316; }    /* orange-500 */
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    .btn {
+      appearance: none;
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+      font-weight: 700;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(225,29,72,0.18);
+      transition: background .15s ease, transform .05s ease;
+    }
+    .btn:hover { background: var(--accent-dark); }
+    .btn:active { transform: translateY(1px); }
+    footer {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 12px;
+      opacity: 0.8;
+    }
+    .tips {
+      margin-top: 18px;
+      font-size: 12px;
+      text-align: center;
+      opacity: 0.9;
+    }
+    @media (max-width: 640px) {
+      .tile { height: 90px; }
+      .panel { gap: 10px; padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>🎲 Truth or <span style="color:#fb7185">Naughty</span> Dare</h1>
+      <div class="sub">Click a number to reveal your challenge. Reset or shuffle for round two.</div>
+    </header>
+    <main class="panel" id="grid" aria-live="polite"></main>
+    <div class="controls">
+      <button id="resetBtn" class="btn">Reset Board</button>
+      <button id="shuffleBtn" class="btn" style="background:#0ea5e9">Shuffle</button>
+    </div>
+    <div class="tips">Consent first. Passes allowed. Keep it playful, respectful, and fun 💕</div>
+    <footer>Long-Distance Edition · Made for you two</footer>
+  </div>
+</body>
+</html>
